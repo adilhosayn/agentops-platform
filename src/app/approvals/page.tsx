@@ -54,6 +54,7 @@ function ApprovalCard({ a, onDecided }: { a: ApprovalRequest; onDecided: () => v
     try {
       await api(`/api/approvals/${a.id}`, { method: "POST", body: JSON.stringify({ decision, note: note || undefined, reviewer: "operator@northwind.example" }) });
       onDecided();
+      window.dispatchEvent(new Event("agentops:refresh"));
     } catch (err) {
       setError((err as Error).message);
     } finally {

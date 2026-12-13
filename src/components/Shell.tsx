@@ -38,9 +38,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
     load();
     const t = setInterval(load, 15_000);
+    window.addEventListener("agentops:refresh", load);
     return () => {
       cancelled = true;
       clearInterval(t);
+      window.removeEventListener("agentops:refresh", load);
     };
   }, [pathname]);
 
