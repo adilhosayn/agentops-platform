@@ -30,7 +30,11 @@ export default function ChatPage() {
   const [focus, setFocus] = useState<{ runId: string; marker: number } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  useEffect(() => {
+    // Block body on purpose: newer browsers return a Promise from scrollIntoView,
+    // and an effect must only ever return a cleanup function.
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, busy]);
 
   const send = async (question: string, requestKey = newRequestKey(), echo = true) => {
     if (!question.trim() || busy) return;
@@ -44,6 +48,7 @@ export default function ChatPage() {
         headers: { "Idempotency-Key": requestKey },
         body: JSON.stringify({ question, customerEmail: customer }),
       });
+      window.dispatchEvent(new Event("agentops:refresh"));
       setMessages((m) => [...m, { id: res.run.id, role: "agent", run: res.run, approvals: res.approvals, requestKey, question }]);
     } catch (err) {
       setError((err as Error).message);
