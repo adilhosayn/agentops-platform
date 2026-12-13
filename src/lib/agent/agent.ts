@@ -361,6 +361,17 @@ export async function runAgent(repo: Repository, req: AgentRequest): Promise<Age
     if (attempts.some((a) => !a.ok)) notes.push(`Recovered after ${attempts.filter((a) => !a.ok).length} failed attempt(s) with backoff`);
     if (run.mode !== "local" && !MODEL_PRICES[provider.model]) notes.push("Unknown model price, used conservative default rate");
 
+    // Actions blocked by policy (for example refunds above the chat limit) go to a manager.
+    const blocked = toolCalls.find((t) => t.status === "rejected" && t.error);
+    if (blocked && !req.dryRun && !toolCalls.some((t) => t.tool === "create_ticket")) {
+      await handleTool(
+        "create_ticket",
+        { subject: `Manager review: ${blocked.tool.replace("_", " ")}`, description: `${blocked.error}. Customer request: ${req.question}`.slice(0, 2000), priority: "high", ...(customerEmail ? { customer_email: customerEmail } : {}) },
+        "Requested action is outside what the agent may propose; route to a manager.",
+      );
+      run.output = `${run.output} I've asked a manager to review this request.`;
+    }
+
     // Unanswerable questions escalate to a human through a ticket.
     if (refused && !req.dryRun && !toolCalls.some((t) => t.tool === "create_ticket")) {
       const tc = await handleTool(

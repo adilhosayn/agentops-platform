@@ -60,8 +60,7 @@ export function extractAnswer(question: string, chunks: RetrievedChunk[], maxSen
       seen.add(key);
       return true;
     })
-    .slice(0, maxSentences)
-    .sort((a, b) => a.marker - b.marker || b.score - a.score);
+    .slice(0, maxSentences);
 
   const text = picked.map((p) => `${p.text} [${p.marker}]`).join(" ");
   return { sentences: picked, text, usedMarkers: [...new Set(picked.map((p) => p.marker))] };
