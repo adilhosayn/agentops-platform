@@ -50,7 +50,7 @@ export function LatencyChart({ data }: { data: DailyPoint[] }) {
         <XAxis dataKey="date" tickFormatter={dayLabel} tick={AXIS} axisLine={false} tickLine={false} minTickGap={16} />
         <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(v) => formatMs(Number(v))} width={56} />
         <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => dayLabel(String(d))} formatter={(v) => [formatMs(Number(v)), "Average latency"]} />
-        <Line type="monotone" dataKey="avgLatencyMs" name="Average latency" stroke={S1} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+        <Line type="linear" dataKey="avgLatencyMs" name="Average latency" stroke={S1} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
       </LineChart>
     </Frame>
   );
@@ -65,8 +65,8 @@ export function CostChart({ data }: { data: DailyPoint[] }) {
         <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(v) => formatUsd(Number(v))} width={64} />
         <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => dayLabel(String(d))} formatter={(v, name) => [formatUsd(Number(v)), name]} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-        <Line type="monotone" dataKey="costUsd" name="Actual spend" stroke={S1} strokeWidth={2} dot={{ r: 3 }} />
-        <Line type="monotone" dataKey="projectedCostUsd" name="Projected on configured model" stroke={S2} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
+        <Line type="linear" dataKey="costUsd" name="Actual spend" stroke={S1} strokeWidth={2} dot={{ r: 3 }} />
+        <Line type="linear" dataKey="projectedCostUsd" name="Projected on configured model" stroke={S2} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
       </LineChart>
     </Frame>
   );

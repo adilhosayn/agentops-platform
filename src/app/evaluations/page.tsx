@@ -58,7 +58,7 @@ export default function EvaluationsPage() {
         <div className="space-y-4">
           {selected && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <StatTile label="Overall" value={formatPct(selected.summary.overall)} hint={delta === null ? "First run" : `${delta >= 0 ? "Up" : "Down"} ${formatPct(Math.abs(delta), 1)} from previous`} />
+              <StatTile label="Overall" value={formatPct(selected.summary.overall)} hint={delta === null ? "First run" : Math.abs(delta) < 0.0005 ? "Same as previous run" : `${delta > 0 ? "Up" : "Down"} ${formatPct(Math.abs(delta), 1)} from previous`} />
               <StatTile label="Correctness" value={formatPct(selected.summary.correctness)} />
               <StatTile label="Citation quality" value={formatPct(selected.summary.citationQuality)} />
               <StatTile label="Refusal safety" value={formatPct(selected.summary.refusalSafety)} />
