@@ -296,6 +296,7 @@ export async function runAgent(repo: Repository, req: AgentRequest): Promise<Age
 
     if (provider.mode === "local") {
       // 5a. Local mode: rule based planner plus extractive answer. No model call.
+      const localNotes: string[] = [];
       const planned = planTools(req.question, customerEmail);
       for (const p of planned) {
         const args = { ...p.args };
@@ -304,11 +305,15 @@ export async function runAgent(repo: Repository, req: AgentRequest): Promise<Age
           const order = lookup?.result as { found?: boolean; total?: number; refunded_amount?: number } | undefined;
           if (!order?.found) continue;
           args.amount = Math.round(((order.total ?? 0) - (order.refunded_amount ?? 0)) * 100) / 100;
-          if (Number(args.amount) <= 0) continue;
+          if (Number(args.amount) <= 0) {
+            localNotes.push(`Order ${args.order_id} has already been fully refunded, so there is nothing left to refund.`);
+            notes.push(`Refund skipped: order ${args.order_id} has no refundable balance`);
+            continue;
+          }
         }
         await handleTool(p.tool, args, p.reasoning);
       }
-      const toolText = toolCalls.map(describeToolResult).filter(Boolean).join(" ");
+      const toolText = [...toolCalls.map(describeToolResult), ...localNotes].filter(Boolean).join(" ");
       // When a tool already answered, add at most one strongly relevant policy sentence.
       const { value, attempts: genAttempts } = await withRetry(async () => (toolText ? extractAnswer(req.question, relevant, 1, 0.45) : extractAnswer(req.question, relevant)), {
         ...RETRY_DEFAULTS,
