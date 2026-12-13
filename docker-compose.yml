@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: agentops-platform:local
+    ports:
+      - "3000:3000"
+    # Optional: put API keys or Supabase credentials in .env.local.
+    # Without it the app runs in demo mode with local retrieval.
+    env_file:
+      - path: .env.local
+        required: false
+    volumes:
+      - demo-data:/app/.data
+    restart: unless-stopped
+
+volumes:
+  demo-data:
