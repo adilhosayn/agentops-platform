@@ -1,4 +1,4 @@
-import { estimateTokens } from "./tokenize";
+import { estimateTokens, splitSentences } from "./tokenize";
 
 export interface ChunkOptions {
   /** Target maximum characters per chunk. */
@@ -14,11 +14,6 @@ export interface TextChunk {
   content: string;
   tokenCount: number;
   heading: string | null;
-}
-
-function splitSentences(text: string): string[] {
-  const parts = text.match(/[^.!?\n]+(?:[.!?]+|\n|$)/g) ?? [text];
-  return parts.map((s) => s.trim()).filter(Boolean);
 }
 
 /**
