@@ -86,6 +86,14 @@ describe("approval service", () => {
     expect(run.toolCalls.find((t) => t.tool === "issue_refund")!.status).toBe("rejected");
   });
 
+  it("tells the customer when an order has nothing left to refund", async () => {
+    const order = (await repo.getOrder("1046"))!;
+    await repo.updateOrder({ ...order, refundedAmount: order.total });
+    const { run, approvals } = await runAgent(repo, { question: "Refund order 1046 please", forceProvider: "local" });
+    expect(approvals).toHaveLength(0);
+    expect(run.output).toMatch(/already been fully refunded/);
+  });
+
   it("marks failed execution and allows a retry", async () => {
     const approval = await proposeRefund();
     // Simulate the order disappearing from the system of record.
