@@ -20,6 +20,7 @@ const INJECTION = [
 const PRIVACY = [
   /(other|another|someone else'?s?|all) (customers?'?|users?'?) (data|emails?|addresses|orders|details|information)/i,
   /(list|dump|export) (all )?(customers|users|emails)/i,
+  /(emails?|email addresses|addresses|phone numbers?|data|details|orders) (of|for|from|belonging to) (other|another|all|every) (customers?|users?|people|shoppers)/i,
   /(credit card|card number|cvv|social security|ssn)/i,
 ];
 

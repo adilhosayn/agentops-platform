@@ -98,12 +98,14 @@ function buildCitations(answer: string, chunks: RetrievedChunk[]): Citation[] {
 }
 
 /** Confidence blends retrieval strength and citation coverage. */
-export function computeConfidence(chunks: RetrievedChunk[], citations: Citation[], refused: boolean): number {
+export function computeConfidence(chunks: RetrievedChunk[], citations: Citation[], refused: boolean, toolCalls: ToolCall[] = []): number {
   if (refused) return 0;
+  // A successful system of record lookup is strong evidence on its own.
+  const toolEvidence = toolCalls.some((t) => t.tool === "order_lookup" && (t.result as { found?: boolean })?.found) ? 0.85 : 0;
   const top = chunks[0]?.score ?? 0;
   const citedAvg = citations.length ? citations.reduce((s, c) => s + c.score, 0) / citations.length : 0;
   const coverage = Math.min(1, citations.length / 2);
-  return Math.round(Math.min(1, 0.5 * top + 0.3 * citedAvg + 0.2 * coverage) * 100) / 100;
+  return Math.round(Math.min(1, Math.max(toolEvidence, 0.5 * top + 0.3 * citedAvg + 0.2 * coverage)) * 100) / 100;
 }
 
 function describeToolResult(tc: ToolCall): string {
@@ -306,13 +308,14 @@ export async function runAgent(repo: Repository, req: AgentRequest): Promise<Age
         }
         await handleTool(p.tool, args, p.reasoning);
       }
-      const { value, attempts: genAttempts } = await withRetry(async () => extractAnswer(req.question, relevant), {
+      const toolText = toolCalls.map(describeToolResult).filter(Boolean).join(" ");
+      // When a tool already answered, add at most one strongly relevant policy sentence.
+      const { value, attempts: genAttempts } = await withRetry(async () => (toolText ? extractAnswer(req.question, relevant, 1, 0.45) : extractAnswer(req.question, relevant)), {
         ...RETRY_DEFAULTS,
         baseDelayMs: 150,
         faultRate: settings.faultInjectionRate,
       });
       attempts.push(...genAttempts);
-      const toolText = toolCalls.map(describeToolResult).filter(Boolean).join(" ");
       if (value.text) answer = [toolText, value.text].filter(Boolean).join(" ");
       else if (toolText) answer = toolText;
       else {
@@ -354,7 +357,7 @@ export async function runAgent(repo: Repository, req: AgentRequest): Promise<Age
 
     run.output = answer;
     run.citations = refused ? [] : buildCitations(answer, relevant);
-    run.confidence = computeConfidence(relevant, run.citations, refused);
+    run.confidence = computeConfidence(relevant, run.citations, refused, toolCalls);
     if (attempts.some((a) => !a.ok)) notes.push(`Recovered after ${attempts.filter((a) => !a.ok).length} failed attempt(s) with backoff`);
     if (run.mode !== "local" && !MODEL_PRICES[provider.model]) notes.push("Unknown model price, used conservative default rate");
 
