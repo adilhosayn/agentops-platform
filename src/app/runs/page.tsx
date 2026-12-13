@@ -29,7 +29,10 @@ function RunsView() {
   const [detail, setDetail] = useState<{ run: AgentRun; approvals: ApprovalRequest[] } | null>(null);
 
   useEffect(() => {
-    if (!selectedId) return setDetail(null);
+    if (!selectedId) {
+      setDetail(null);
+      return;
+    }
     api<{ run: AgentRun; approvals: ApprovalRequest[] }>(`/api/runs/${selectedId}`).then(setDetail).catch(() => setDetail(null));
   }, [selectedId]);
 
@@ -74,8 +77,8 @@ function RunsView() {
                     <th className="px-4 py-2 font-medium">When</th>
                     <th className="px-3 py-2 font-medium">Input</th>
                     <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-3 py-2 font-medium">Mode</th>
-                    <th className="px-3 py-2 text-right font-medium">Tokens</th>
+                    <th className="hidden px-3 py-2 font-medium 2xl:table-cell">Mode</th>
+                    <th className="hidden px-3 py-2 text-right font-medium 2xl:table-cell">Tokens</th>
                     <th className="px-3 py-2 text-right font-medium">Cost</th>
                     <th className="px-4 py-2 text-right font-medium">Latency</th>
                   </tr>
@@ -84,7 +87,7 @@ function RunsView() {
                   {runs.map((r) => (
                     <tr key={r.id} onClick={() => select(r.id)} className={`cursor-pointer hover:bg-slate-50 ${selectedId === r.id ? "bg-indigo-50/60" : ""}`}>
                       <td className="whitespace-nowrap px-4 py-2 text-xs text-muted">{formatDateTime(r.createdAt)}</td>
-                      <td className="max-w-[16rem] px-3 py-2">
+                      <td className="max-w-[14rem] px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           {r.attempts.some((a) => !a.ok) && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-label="Retried" />}
                           <span className="truncate">{r.input}</span>
@@ -93,10 +96,10 @@ function RunsView() {
                       <td className="px-3 py-2">
                         <RunStatusBadge status={r.status} />
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="hidden px-3 py-2 2xl:table-cell">
                         <ModeBadge mode={r.mode} />
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-xs">{formatNumber(r.promptTokens + r.completionTokens)}</td>
+                      <td className="hidden px-3 py-2 text-right tabular-nums text-xs 2xl:table-cell">{formatNumber(r.promptTokens + r.completionTokens)}</td>
                       <td className="px-3 py-2 text-right tabular-nums text-xs">{formatUsd(r.costUsd)}</td>
                       <td className="px-4 py-2 text-right tabular-nums text-xs">{formatMs(r.latencyMs)}</td>
                     </tr>
