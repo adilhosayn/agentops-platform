@@ -32,11 +32,16 @@ export const settingsSchema = z.object({
   temperature: z.number().min(0).max(1),
   retrievalTopK: z.number().int().min(1).max(10),
   minRelevance: z.number().min(0).max(1),
-  approvalRules: z.object({
-    requireApprovalForTickets: z.boolean(),
-    highRiskRefundUsd: z.number().min(0).max(100000),
-    maxRefundUsd: z.number().min(0).max(100000),
-  }),
+  approvalRules: z
+    .object({
+      requireApprovalForTickets: z.boolean(),
+      highRiskRefundUsd: z.number().min(0).max(100000),
+      maxRefundUsd: z.number().min(0).max(100000),
+    })
+    .refine((rules) => rules.highRiskRefundUsd <= rules.maxRefundUsd, {
+      path: ["highRiskRefundUsd"],
+      message: "High risk refund threshold cannot be above the maximum refund",
+    }),
   costLimits: z.object({
     maxCostPerRunUsd: z.number().min(0).max(10),
     dailyBudgetUsd: z.number().min(0).max(10000),
