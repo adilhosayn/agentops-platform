@@ -3,7 +3,7 @@ import { settingsSchema } from "@/lib/domain/schemas";
 import { defaultSettings } from "@/lib/domain/settings";
 
 function input(highRiskRefundUsd: number, maxRefundUsd: number) {
-  const { updatedAt: _updatedAt, ...settings } = defaultSettings();
+  const settings = defaultSettings();
   return { ...settings, approvalRules: { ...settings.approvalRules, highRiskRefundUsd, maxRefundUsd } };
 }
 
